@@ -23,9 +23,9 @@ The following features have been implemented:
 Note that this port does not support BLE.
 
 The port is organized as follows:
-* nRF52840 CPU drivers are located in the `arch/cpu/nrf52840` folder
-* The nRF52 SDK is located in the `arch/cpu/nrf52840/lib/nrf52-sdk` folder
-* nRF52 DK and Dongle drivers are located in the `arch/platform/nrf52840` folder
+* nRF52840 CPU drivers are located in the `arch/cpu/nrf52840` folder.
+* The nRF52 SDK is located in the `arch/cpu/nrf52840/lib/nrf52-sdk` folder. This will be installed automatically as a git submodule.
+* nRF52 DK and Dongle drivers are located in the `arch/platform/nrf52840` folder.
 
 Prerequisites and Setup
 =======================
@@ -51,7 +51,7 @@ A typical way to install this would be using pip: `pip install nrfutil` or `pip3
 Getting Started
 ===============
 Once all tools are installed it is recommended to start by compiling 
-and flashing `examples/hello-word` application. This allows to verify 
+and flashing `examples/hello-world` application. This allows to verify 
 that toolchain setup is correct.
 
 To compile the example, go to `examples/hello-world` and execute:
