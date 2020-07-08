@@ -107,7 +107,7 @@ as make target, e.g.:
 
     make TARGET=nrf52840 hello-world.upload-all
 
-In order to flash the application binary to a single nRF52840 Dongle `<application>.dfu-upload`
+In order to flash the application binary to a single nRF52840 Dongle use `<application>.dfu-upload`
 as make target, e.g.: 
 
     make TARGET=nrf52840 BOARD=dongle hello-world.dfu-upload PORT=/dev/ttyACM0
