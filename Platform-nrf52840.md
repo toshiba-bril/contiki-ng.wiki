@@ -8,26 +8,28 @@ This port supports the PCA10056 (nRF52840-DK) and PCA10059 (nRF52840-DONGLE) boa
 Port Features
 =============
 The following features have been implemented:
-* Support for IPv6 over 802.15.4 using Contiki-NG 6LoWPAN implementation
-* Contiki-NG system clock and rtimers (using 32kHz and 1MHz timers)
+* Support for the 802.15.4 mode of the radio, including IPv6 using 6LoWPAN
+* Support for both TSCH and CSMA
+* No dependency on the SoftDevice
+* Contiki-NG system clock and rtimers
 * UART driver
 * Watchdog driver
-* Hardware RNG
+* RNG driver seeded from the hardware RNG
 * Temperature sensor driver
-* DK LED driver
-* DK Buttons driver
+* DK/Dongle LED and Button driver
+* Bootloader and DFU upload support
 * Real Time Transfer (RTT) I/O support
 
-Note that this port supports only IPv6 network stack.
+Note that this port does not support BLE.
 
 The port is organized as follows:
-* nRF52840 CPU drivers are located in `arch/cpu/nrf52832` folder
-* nRF52 Development Kit drivers are located in `arch/platform/nrf52dk` folder
-* Platform examples are located in `examples/platform-specific/nrf52dk` folder 
+* nRF52840 CPU drivers are located in the `arch/cpu/nrf52840` folder
+* The nRF52 SDK is located in the `arch/cpu/nrf52840/lib/nrf52-sdk` folder
+* nRF52 DK and Dongle drivers are located in the `arch/platform/nrf52840` folder
 
 Prerequisites and Setup
 =======================
-In order to compile for the nRF52 DK platform you'll need:
+In order to compile for the nRF52840 platforms you'll need:
 
 * An ARM compatible toolchain
 The toolchain used to build Contiki-NG is arm-gcc, also used by other arm-based Contiki-NG ports.
@@ -54,67 +56,38 @@ that toolchain setup is correct.
 
 To compile the example, go to `examples/hello-world` and execute:
 
-    make TARGET=nrf52dk
-
-If you haven't used the device with Contiki-NG before we advise to
-erase the device and flash new SoftDevice:
-
-    make TARGET=nrf52dk erase
-    make TARGET=nrf52dk softdevice.flash
+    make TARGET=nrf52840
 
 If the compilation is completed without errors flash the board:
 
-    make TARGET=nrf52dk hello-world.flash
-
-The device will start BLE advertising as soon as initialized. By
-default the device name is set to 'Contiki-NG nRF52 DK'. To verify
-that the device is advertising properly run:
-
-    sudo hcitool lescan
-
-And observe if the device name appears in the output. Also, observe
-if LED1 is blinking what indicates that device is waiting for a connection
-from BLE master.
-
-If device is functioning as expected you can test IPv6 connection 
-to the device. Please refer to `README-BLE-6LoWPAN.md` on details how to do
-this.
+    make TARGET=nrf52840 hello-world.upload
 
 Examples
 ========
-Examples specific for nRF52 DK can be found in `examples/platform-specific/nrf52dk` folder. Please 
-refer to README.md in respective examples for detailed description.
+This target supports all the common IPv6 examples available under the `examples/` folder.
 
 Compilation Options
 ===================
-The Contiki-NG TARGET name for this port is `nrf52dk`, so in order to compile 
+The Contiki-NG TARGET name for this port is `nrf52840`, so in order to compile 
 an application you need to invoke GNU make as follows:
 
-    make TARGET=nrf52dk
+    make TARGET=nrf52840
 
 In addition to this port supports the following variables which can be
 set on the compilation command line:
 
-* `NRF52_SDK_ROOT=<SDK PATH>`
-  This variable allows to specify a path to the nRF52 SDK which should 
-  be used for the build.
-  
-* `NRF52_WITHOUT_SOFTDEVICE={0|1}`
-  Disables SoftDevice support if set to 1. By default, SoftDevice support
-  is used. Note that SoftDevice must be present (flashed) in the device
-  before you run an application that requires it's presence. 
-  
 * `NRF52_USE_RTT={0|1}`
   Enables RealTime Terminal I/O. See VCOM and RTT for details. By default,
   RTT is disabled and IO is done using Virtual COM port.
 
-* `NRF52_JLINK_SN=<serial number>`
+* `NRF52_UPLOAD_SN=<serial number>`
   Allows to choose a particular DK by its serial number (printed on the
   label). This is useful if you have more than one DK connected to your
-  PC and whish to flash a particular device. 
+  PC and whish to flash a particular device using the `.upload` target. 
 
-* `NRF52_DK_REVISION={pca10040|pca10036}`
-  Allows to specify DK revision. By default, pca10040 is used.
+* `BOARD={dk|dongle}`
+  Allows to specify if the nRF52840 DK or Dongle is used. <br>
+  Dongle images are built with a bootloader-specific linker file and should be flashed using the `.dfu-upload` target.
 
 Compilation Targets
 ===================
@@ -122,41 +95,40 @@ Invoking make solely with the `TARGET` variable set will build all
 applications in a given folder. A particular application can be built
 by invoking make with its name as a compilation target:
 
-    make TARGET=nrf52dk hello-world 
+    make TARGET=nrf52840 hello-world 
 
-In order to flash the application binary to the device use `<application>.flash`
+In order to flash the application binary to a single nRF52840 DK board use `<application>.upload`
 as make target, e.g.: 
 
-    make TARGET=nrf52dk hello-world.flash
+    make TARGET=nrf52840 hello-world.upload
 
-In addition, the SoftDevice binary can be flashed to the DK by invoking:
+In order to flash the application binary to all attached nRF52840 DK boards use `<application>.upload-all`
+as make target, e.g.: 
 
-    make TARGET=nrf52dk softdevice.flash
+    make TARGET=nrf52840 hello-world.upload-all
+
+In order to flash the application binary to a single nRF52840 Dongle `<application>.dfu-upload`
+as make target, e.g.: 
+
+    make TARGET=nrf52840 hello-world.dfu-upload PORT=/dev/ttyACM0
+
+Where `PORT` is the name of the USB CDC-ACM port that the dongle bootloader is on. <br>
+The bootloader can be activated by pressing the RESET button once, until the red LED begins to pulse.
 
 To remove all build results invoke:
 
-    make TARGET=nrf52dk clean
-
-The device memory can be erased using:
-
-    make TARGET=nrf52dk erase
-
-Note, that once the device is erased, the SoftDevice must be programmed again.
+    make TARGET=nrf52840 clean
 
 Virtual COM and Real Time Transfer
 ==================================
-By default, the nRF52 DK uses a Virtual COM port to output logs. Once
+By default, the nRF52840 port uses a Virtual COM port to output logs. Once
 the DK is plugged in a `/tty/ACM<n>` or `/ttyUSB<n>` device should appear in
 your filesystem. A terminal emulator, such as picocom or minicom, can be 
-used to connect to the device. Default serial port speed is 38400 bps. 
+used to connect to the device. Default serial port speed is 115200 bps. 
 
 To connect to serial port using picocom invoke:
 
-    picocom -fh -b 38400 --imap lfcrlf /dev/ttyACM0 
-
-Note, that if you have not fixed file permissions for `/dev/ttyACM0` 
-according to section `Segger JLink Software for Linux` you'll need to use
-root or sudo to open the port with `picocom`.
+    picocom -fh -b 115200 --imap lfcrlf /dev/ttyACM0 
 
 In addition to Virtual COM the port supports SEGGER's Real Time Transfer
 for low overhead I/O support. This allows for outputting debugging information
@@ -165,7 +137,7 @@ at much higher rate with significantly lower overhead than regular I/O.
 To compile an application with RTT rather that VCOM set `NRF52_USE_RTT` to 1 on
 the compilation command line:
 
-    make TARGET=nrf52dk NRF52_USE_RTT=1 hello-world
+    make TARGET=nrf52840 NRF52_USE_RTT=1 hello-world
 
 You can then connect to the device terminal using `JLinkRTTClient`. Note that
 a JLlink gdb or commander must be connected to the target for the RTT to work.
@@ -178,8 +150,7 @@ For bug reports or/and suggestions please open a github issue.
 
 License
 =======
-All files in the port are under BSD license. nRF52 SDK and SoftDevice are
-licensed on a separate terms.
+All files in the port are under BSD license. The nRF52 SDK is licensed on a separate terms.
 
 Resources
 =========
