@@ -110,10 +110,12 @@ as make target, e.g.:
 In order to flash the application binary to a single nRF52840 Dongle `<application>.dfu-upload`
 as make target, e.g.: 
 
-    make TARGET=nrf52840 hello-world.dfu-upload PORT=/dev/ttyACM0
+    make TARGET=nrf52840 BOARD=dongle hello-world.dfu-upload PORT=/dev/ttyACM0
 
 Where `PORT` is the name of the USB CDC-ACM port that the dongle bootloader is on. <br>
 The bootloader can be activated by pressing the RESET button once, until the red LED begins to pulse.
+
+Note: The nRF52480 Dongle port does not yet support native USB serial emulation. To obtain serial output from the dongle, attach a USB to Serial converter to pins 0.29 (TX ->) and 0.31 (RX <-).
 
 To remove all build results invoke:
 
