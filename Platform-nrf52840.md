@@ -1,23 +1,14 @@
-Contiki-NG for nRF52 Development Kit
+Contiki-NG for nRF52840
 =================================
 This guide's aim is to help you with using Contiki-NG for 
-Nordic Semiconductor's nRF52 DK. 
+Nordic Semiconductor's nRF52840 SoC. 
 
-The port depends on Nordic Semiconductor IoT SDK for nRF52. 
-The IoT SDK contains source code and libraries which are 
-required for successfull port compilation. It also contains 
-SoftDevice binary driver which is required for BLE operation. 
-See prerequisites section for details on how to set up the SDK. 
-
-For more information about SoftDevice please refer to the SDK 
-docummentation [nRF52 Datasheet and SDK documentation].
-
-This port supports DK versions PCA10040 and PCA10036.
+This port supports the PCA10056 (nRF52840-DK) and PCA10059 (nRF52840-DONGLE) boards.
 
 Port Features
 =============
 The following features have been implemented:
-* Support for IPv6 over BLE using Contiki-NG 6LoWPAN implementation
+* Support for IPv6 over 802.15.4 using Contiki-NG 6LoWPAN implementation
 * Contiki-NG system clock and rtimers (using 32kHz and 1MHz timers)
 * UART driver
 * Watchdog driver
@@ -30,7 +21,7 @@ The following features have been implemented:
 Note that this port supports only IPv6 network stack.
 
 The port is organized as follows:
-* nRF52832 CPU and BLE drivers are located in `arch/cpu/nrf52832` folder
+* nRF52840 CPU drivers are located in `arch/cpu/nrf52832` folder
 * nRF52 Development Kit drivers are located in `arch/platform/nrf52dk` folder
 * Platform examples are located in `examples/platform-specific/nrf52dk` folder 
 
@@ -38,18 +29,6 @@ Prerequisites and Setup
 =======================
 In order to compile for the nRF52 DK platform you'll need:
 
-* nRF5 IOT SDK
-  https://developer.nordicsemi.com
-  
-  Download nRF5 IOT SDK, extract it to a folder of your choice,
-  and point `NRF52_SDK_ROOT` environmental variable to it, e.g.,:
-    
-    ```
-    wget https://developer.nordicsemi.com/nRF5_IoT_SDK/nRF5_IoT_SDK_v0.9.x/nrf5_iot_sdk_3288530.zip
-    unzip nrf5_iot_sdk_3288530.zip -d /path/to/sdk
-    export NRF52_SDK_ROOT=/path/to/sdk
-    ```
-    
 * An ARM compatible toolchain
 The toolchain used to build Contiki-NG is arm-gcc, also used by other arm-based Contiki-NG ports.
 
@@ -57,37 +36,15 @@ If you use the docker image or the vagrant image, this will be pre-installed for
 
 * GNU make
 
-* Segger JLink Software for Linux
-  https://www.segger.com/jlink-software.html
+* nrfjprog for programming the nRF52840 DK
 
-  This package contains tools necessary for programming and debugging nRF52 DK. 
+nrfjprog is supplied as part of the nRF Command Line Tools and can be downloaded from the following link: <br>
+https://www.nordicsemi.com/Software-and-tools/Development-Tools/nRF-Command-Line-Tools
 
-  For Ubuntu you can download and install a .deb package.  Alternatively download 
-  tar.gz archive and extract it to a folder of your choice. In this case you 
-  need to set `NRF52_JLINK_PATH` environmental variable to point to the
-  JLink tools location:
-  
-    ```
-    export NRF52_JLINK_PATH=/path/to/jlink/tools
-    ```
-    
-  To keep this variable set between sessions please add the above line to your
-  `rc.local` file. 
-  
-  In order to access the DK as a regular Linux user create a `99-jlink.rules`
-  file in your udev rules folder (e.g., `/etc/udev/rules.d/`) and add the 
-  following line to it:
-    
-    ```
-    ATTRS{idProduct}=="1015", ATTRS{idVendor}=="1366", MODE="0666"
-    ```
-  When installing from a deb package, the `99-jlink.rules` file is added
-  automatically to /etc/udev/rules.d folder. However, the syntax of the file
-  doesn't work on newer udev versions. To fix this problem edit this file and
-  replace ATTR keyword with ATTRS.
+* nrfutil for programming the nRF52840 Dongle
 
-To fully use the platform a BLE enabled router device is needed. Please refer
-to `Preqrequisites` section in `README-BLE-6LoWPAN.md` for details.
+nrfutil is available on PyPy: https://pypi.org/project/nrfutil/ <br>
+A typical way to install this would be using pip: `pip install nrfutil` or `pip3 install nrfutil`
 
 Getting Started
 ===============
